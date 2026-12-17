@@ -1,0 +1,10 @@
+{
+  "description": "Explore the geometric balance in Klimt’s The Kiss by shifting between architectural rectangles and organic circles to transform the artwork in real time.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
