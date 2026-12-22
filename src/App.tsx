@@ -6,6 +6,7 @@ import { renderKlimtFlowers } from './flowerGrowth'
 import { createEyeController } from './eyeTracking'
 import { SpiralLayer } from './SpiralLayer'
 import GlobeStudy from './GlobeStudy'
+import InteractiveRoom from './InteractiveRoom'
 
 function KissStudy() {
   const [value, setValue] = useState(0)
@@ -220,7 +221,7 @@ function AdeleEyesStudy() {
 }
 
 export default function App() {
-  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe'>('adele')
+  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room'>('adele')
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
@@ -260,10 +261,29 @@ export default function App() {
           >
             Globus
           </button>
+          <button
+            type="button"
+            onClick={() => setStudy('room')}
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${
+              study === 'room'
+                ? 'border-neutral-900 text-neutral-900'
+                : 'border-transparent text-neutral-400 hover:text-neutral-900'
+            }`}
+          >
+            Raum (Vallotton)
+          </button>
         </div>
       </header>
 
-      {study === 'kiss' ? <KissStudy /> : study === 'adele' ? <AdeleEyesStudy /> : <GlobeStudy />}
+      {study === 'kiss' ? (
+        <KissStudy />
+      ) : study === 'adele' ? (
+        <AdeleEyesStudy />
+      ) : study === 'globe' ? (
+        <GlobeStudy />
+      ) : (
+        <InteractiveRoom />
+      )}
     </div>
   )
 }
