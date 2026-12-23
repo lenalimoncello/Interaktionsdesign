@@ -7,6 +7,7 @@ import { createEyeController } from './eyeTracking'
 import { SpiralLayer } from './SpiralLayer'
 import GlobeStudy from './GlobeStudy'
 import InteractiveRoom from './InteractiveRoom'
+import InteractiveStyleCanvas from './InteractiveStyleCanvas'
 
 function KissStudy() {
   const [value, setValue] = useState(0)
@@ -221,13 +222,13 @@ function AdeleEyesStudy() {
 }
 
 export default function App() {
-  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room'>('adele')
+  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room' | 'atelier'>('adele')
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4">
+      <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-4">
         <span className="text-sm font-semibold">Gustav Klimt · Interaktionen</span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setStudy('kiss')}
@@ -272,6 +273,17 @@ export default function App() {
           >
             Raum (Vallotton)
           </button>
+          <button
+            type="button"
+            onClick={() => setStudy('atelier')}
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${
+              study === 'atelier'
+                ? 'border-neutral-900 text-neutral-900'
+                : 'border-transparent text-neutral-400 hover:text-neutral-900'
+            }`}
+          >
+            Farbtöpfe &amp; Leinwand
+          </button>
         </div>
       </header>
 
@@ -281,8 +293,10 @@ export default function App() {
         <AdeleEyesStudy />
       ) : study === 'globe' ? (
         <GlobeStudy />
-      ) : (
+      ) : study === 'room' ? (
         <InteractiveRoom />
+      ) : (
+        <InteractiveStyleCanvas />
       )}
     </div>
   )
