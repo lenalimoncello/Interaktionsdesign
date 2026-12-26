@@ -8,6 +8,7 @@ import { SpiralLayer } from './SpiralLayer'
 import GlobeStudy from './GlobeStudy'
 import InteractiveRoom from './InteractiveRoom'
 import InteractiveStyleCanvas from './InteractiveStyleCanvas'
+import SeasonWheelStudy from './SeasonWheelStudy'
 
 function KissStudy() {
   const [value, setValue] = useState(0)
@@ -222,7 +223,7 @@ function AdeleEyesStudy() {
 }
 
 export default function App() {
-  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room' | 'atelier'>('adele')
+  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room' | 'atelier' | 'seasons'>('adele')
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
@@ -284,6 +285,17 @@ export default function App() {
           >
             Farbtöpfe &amp; Leinwand
           </button>
+          <button
+            type="button"
+            onClick={() => setStudy('seasons')}
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${
+              study === 'seasons'
+                ? 'border-neutral-900 text-neutral-900'
+                : 'border-transparent text-neutral-400 hover:text-neutral-900'
+            }`}
+          >
+            Jahreszeiten
+          </button>
         </div>
       </header>
 
@@ -295,8 +307,10 @@ export default function App() {
         <GlobeStudy />
       ) : study === 'room' ? (
         <InteractiveRoom />
-      ) : (
+      ) : study === 'atelier' ? (
         <InteractiveStyleCanvas />
+      ) : (
+        <SeasonWheelStudy />
       )}
     </div>
   )
