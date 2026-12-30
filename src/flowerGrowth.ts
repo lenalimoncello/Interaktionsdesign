@@ -12,7 +12,7 @@ interface KlimtFlowerPatch {
   sprite: HTMLCanvasElement
 }
 
-let cachedSprite: HTMLCanvasElement | null = null
+let cachedSprite: HTMLImageElement | null = null
 let cachedFlowers: KlimtFlowerPatch[] | null = null
 
 function createFlowerSprite(
@@ -48,7 +48,7 @@ function createFlowerSprite(
   const grad = sctx.createRadialGradient(
     size / 2,
     size / 2,
-    radius * 0.45,
+    radius * 0.78,
     size / 2,
     size / 2,
     radius,
@@ -74,8 +74,8 @@ function buildKlimtFlowers(image: HTMLImageElement): KlimtFlowerPatch[] {
   // Suche im Wiesenbereich nach farbkräftigen Blüten-Pixeln (Violett, Blau, Rot/Pink, kräftiges Gelb/Weiß)
   const candidates: { x: number; y: number; score: number; radius: number }[] = []
 
-  for (let y = 1010; y < 1265; y += 6) {
-    for (let x = 20; x < 1010; x += 6) {
+  for (let y = 1010; y < 1265; y += 4) {
+    for (let x = 20; x < 1010; x += 4) {
       const idx = (y * WIDTH + x) * 4
       const r = data[idx]
       const g = data[idx + 1]
@@ -102,9 +102,9 @@ function buildKlimtFlowers(image: HTMLImageElement): KlimtFlowerPatch[] {
   candidates.sort((a, b) => b.score - a.score)
 
   const selected: KlimtFlowerPatch[] = []
-  const minDistSq = 28 * 28
+  const minDistSq = 19 * 19
 
-  for (let i = 0; i < candidates.length && selected.length < 95; i++) {
+  for (let i = 0; i < candidates.length && selected.length < 240; i++) {
     const c = candidates[i]
     let tooClose = false
     for (const existing of selected) {
@@ -120,8 +120,8 @@ function buildKlimtFlowers(image: HTMLImageElement): KlimtFlowerPatch[] {
     selected.push({
       baseX: c.x,
       baseY: c.y,
-      // Deutlich größere Steighöhe (ca. 110 bis 240 px nach oben)
-      riseDistance: 110 + ((i * 29) % 131),
+      // Steighöhe ca. 260 bis 560 px nach oben, also bis weit in die Bildmitte
+      riseDistance: 260 + ((i * 53) % 301),
       radius: c.radius,
       phase: i * 0.7,
       speed: 0.9 + ((i * 7) % 10) * 0.1,
@@ -148,10 +148,15 @@ export function renderKlimtFlowers(
   }
 
   const t = growth / 100
-  const windFactor = (wind / 100) * 18
+  const windFactor = (wind / 100) * 40 // vorher 18
 
   for (const flower of cachedFlowers) {
-    const sway = Math.sin(time * 0.0018 * flower.speed + flower.phase) * windFactor * t
+    // Wellenförmiger Wind plus langsame Böen; höhere Blumen schwingen weiter aus
+    const wave =
+      Math.sin(time * 0.0018 * flower.speed + flower.phase) +
+      0.35 * Math.sin(time * 0.0007 * flower.speed + flower.phase * 1.7)
+    const heightBoost = 0.6 + (flower.riseDistance * t) / 600
+    const sway = wave * windFactor * t * heightBoost
     const currentY = flower.baseY - flower.riseDistance * t
     const currentX = flower.baseX + sway
 
@@ -164,13 +169,13 @@ export function renderKlimtFlowers(
       currentX,
       currentY,
     )
-    ctx.strokeStyle = 'rgba(78, 118, 52, 0.78)'
+    ctx.strokeStyle = 'rgba(78, 118, 52, 0.95)'
     ctx.lineWidth = 2.4
     ctx.stroke()
 
     const scale = 0.75 + 0.25 * t
     const drawSize = flower.sprite.width * scale
-    ctx.globalAlpha = Math.min(1, t * 1.4)
+    ctx.globalAlpha = Math.min(1, t * 5)
     ctx.drawImage(
       flower.sprite,
       currentX - drawSize / 2,

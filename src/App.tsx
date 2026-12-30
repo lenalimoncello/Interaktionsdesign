@@ -9,6 +9,8 @@ import GlobeStudy from './GlobeStudy'
 import InteractiveRoom from './InteractiveRoom'
 import InteractiveStyleCanvas from './InteractiveStyleCanvas'
 import SeasonWheelStudy from './SeasonWheelStudy'
+import MusicStudy from './MusicStudy'
+
 
 function KissStudy() {
   const [value, setValue] = useState(0)
@@ -125,6 +127,7 @@ function KissStudy() {
             className="mt-2 w-full accent-neutral-900"
           />
         </div>
+
       </div>
     </main>
   )
@@ -223,7 +226,7 @@ function AdeleEyesStudy() {
 }
 
 export default function App() {
-  const [study, setStudy] = useState<'kiss' | 'adele' | 'globe' | 'room' | 'atelier' | 'seasons'>('adele')
+  const [study, setStudy] = useState<'kiss' | 'adele' | 'music' | 'globe' | 'room' | 'atelier' | 'seasons'>('adele')
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
@@ -233,66 +236,70 @@ export default function App() {
           <button
             type="button"
             onClick={() => setStudy('kiss')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'kiss'
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'kiss'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
           >
             Der Kuss
           </button>
           <button
             type="button"
             onClick={() => setStudy('adele')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'adele'
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'adele'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
           >
             Adele (Augen)
           </button>
           <button
             type="button"
-            onClick={() => setStudy('globe')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'globe'
+            onClick={() => setStudy('music')}
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'music'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
+          >
+            Die Musik
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudy('globe')}
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'globe'
+                ? 'border-neutral-900 text-neutral-900'
+                : 'border-transparent text-neutral-400 hover:text-neutral-900'
+              }`}
           >
             Globus
           </button>
           <button
             type="button"
             onClick={() => setStudy('room')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'room'
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'room'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
           >
             Raum (Vallotton)
           </button>
           <button
             type="button"
             onClick={() => setStudy('atelier')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'atelier'
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'atelier'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
           >
             Farbtöpfe &amp; Leinwand
           </button>
           <button
             type="button"
             onClick={() => setStudy('seasons')}
-            className={`cursor-pointer border-b px-1 py-1 text-sm ${
-              study === 'seasons'
+            className={`cursor-pointer border-b px-1 py-1 text-sm ${study === 'seasons'
                 ? 'border-neutral-900 text-neutral-900'
                 : 'border-transparent text-neutral-400 hover:text-neutral-900'
-            }`}
+              }`}
           >
             Jahreszeiten
           </button>
@@ -309,9 +316,13 @@ export default function App() {
         <InteractiveRoom />
       ) : study === 'atelier' ? (
         <InteractiveStyleCanvas />
+      ) : study === 'music' ? (
+        <MusicStudy />
       ) : (
         <SeasonWheelStudy />
       )}
     </div>
   )
 }
+
+
