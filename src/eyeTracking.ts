@@ -1,22 +1,28 @@
 // src/eyeTracking.ts
+
 // Koordinaten in Pixeln des Originalbilds (Gustav_Klimt_046.jpg, 1415 x 1416).
+
 const IMG_W = 1415
 const IMG_H = 1416
 
 type Point = [number, number]
 
+
 interface EyeDefinition {
-  left: Point   // linker Augenwinkel
-  right: Point  // rechter Augenwinkel
-  top: number   // höchster Punkt (y)
+  left: Point // linker Augenwinkel
+  right: Point // rechter Augenwinkel
+  top: number // höchster Punkt (y)
   bottom: number // tiefster Punkt (y)
   pupil: Point
-  iris: number  // Radius der Iris/Pupille, die dem Mauszeiger folgt
-  gold: Point   // saubere Goldfläche, aus der das Lid "gemalt" wird
+  iris: number // Radius der Iris/Pupille, die dem Mauszeiger folgt
+  gold: Point // saubere Goldfläche, aus der das Lid "gemalt" wird
   clipX?: Point // nur für angeschnittene Augen: sichtbarer Bereich (von x, bis x)
+  face?: boolean // Augen im Gesicht: feineres Lid, blinzeln gemeinsam
 }
 
 const EYE_DEFS: EyeDefinition[] = [
+  { left: [811, 152], right: [839, 153], top: 143, bottom: 156, pupil: [826, 148], iris: 6, gold: [825, 138], face: true },
+  { left: [869, 154], right: [900, 159], top: 147, bottom: 161, pupil: [886, 153], iris: 6, gold: [885, 143], face: true },
   { left: [804, 637], right: [903, 635], top: 622, bottom: 644, pupil: [850, 632], iris: 7, gold: [857, 613] },
   { left: [910, 663], right: [1005, 665], top: 648, bottom: 673, pupil: [963, 659], iris: 8, gold: [963, 640] },
   { left: [818, 695], right: [873, 694], top: 683, bottom: 707, pupil: [831, 694], iris: 7, gold: [836, 678] },
@@ -42,6 +48,7 @@ export function createEyeController(
   canvasWidth: number,
   canvasHeight: number,
 ) {
+
   // Original in voller Auflösung als Quelle, gezeichnet wird in Bildkoordinaten
   const source = document.createElement('canvas')
   source.width = IMG_W
@@ -92,6 +99,7 @@ export function createEyeController(
           ? Math.max(0, tx)
           : Math.min(0, tx)
       }
+
       const blend = 1 - Math.exp(-9 * dt)
       eye.curX += (tx - eye.curX) * blend
       eye.curY += (ty - eye.curY) * blend
@@ -101,29 +109,49 @@ export function createEyeController(
         clipVisible(ctx, def)
         almondPath(ctx, def)
         ctx.clip()
+
         // erst die gemalte Iris abdecken, dann verschoben neu zeichnen
         const e = eye.eraser.width / 2
         ctx.drawImage(eye.eraser, def.pupil[0] - e, def.pupil[1] - e)
         const r = eye.irisSprite.width / 2
         ctx.drawImage(eye.irisSprite, def.pupil[0] - r + eye.curX, def.pupil[1] - r + eye.curY)
         ctx.restore()
+
       }
+
+
 
       // Blinzeln, jedes Auge in seinem eigenen Rhythmus
+
       if (eye.nextBlinkAt < 0) eye.nextBlinkAt = time + 500 + Math.random() * 4000
+      if (def.face) eye.nextBlinkAt = eyes[0]!.nextBlinkAt
       const elapsed = time - eye.nextBlinkAt
+
       if (elapsed >= BLINK_MS) {
+
         eye.nextBlinkAt = time + 2000 + Math.random() * 4000
+
       } else if (elapsed > 0) {
+
         drawLid(ctx, source, def, Math.sin((elapsed / BLINK_MS) * Math.PI))
+
       }
+
     }
 
+
+
     ctx.restore()
+
   }
 
+
+
   return { setPointer, updateAndRender }
+
 }
+
+
 
 // Kontrollpunkte so, dass die Kurven genau durch top bzw. bottom laufen
 function controls({ left, right, top, bottom }: EyeDefinition) {
@@ -150,95 +178,156 @@ function clipVisible(ctx: CanvasRenderingContext2D, { clipX }: EyeDefinition) {
 }
 
 /** amount: 0 = offen, 1 = geschlossen */
+
 function drawLid(
   ctx: CanvasRenderingContext2D,
   source: HTMLCanvasElement,
   def: EyeDefinition,
   amount: number,
 ) {
-  const { left, right, top, bottom, gold } = def
+
+  const { left, right, top, bottom, gold, face } = def
   const c = controls(def)
   const edgeY = c.topY + (c.bottomY - c.topY) * amount
-  const l: Point = [left[0] - 2, left[1]]
-  const r: Point = [right[0] + 2, right[1]]
+  const side = face ? 0.5 : 2   // seitlicher Überstand
+  const arch = face ? 1 : 5     // Überstand der Kurven
+  const cover = face ? 2 : 6    // Höhe der Textur über/unter dem Auge
+  const l: Point = [left[0] - side, left[1]]
+  const r: Point = [right[0] + side, right[1]]
 
   ctx.save()
   clipVisible(ctx, def)
   ctx.save()
   ctx.beginPath()
   ctx.moveTo(...l)
-  ctx.quadraticCurveTo(c.x, c.topY - 5, ...r)
-  ctx.quadraticCurveTo(c.x, edgeY + 5 * amount, ...l)
+  ctx.quadraticCurveTo(c.x, c.topY - arch, ...r)
+  ctx.quadraticCurveTo(c.x, edgeY + arch * amount, ...l)
   ctx.closePath()
   ctx.clip()
+
   // Goldtextur aus dem Gemälde über das Lid ziehen
   ctx.drawImage(
     source,
     gold[0] - 12, gold[1] - 4, 24, 8,
-    l[0], top - 6, r[0] - l[0], bottom - top + 12,
+    l[0], top - cover, r[0] - l[0], bottom - top + 2 * cover,
   )
+
   ctx.restore()
 
   // Wimpernlinie an der Lidkante
   ctx.beginPath()
   ctx.moveTo(...left)
   ctx.quadraticCurveTo(c.x, edgeY, ...right)
-  ctx.strokeStyle = 'rgba(70, 38, 12, 0.85)'
-  ctx.lineWidth = 2.5
+  ctx.strokeStyle = face ? 'rgba(55, 35, 35, 0.75)' : 'rgba(70, 38, 12, 0.85)'
+  ctx.lineWidth = face ? 1.2 : 2.5
   ctx.lineCap = 'round'
   ctx.stroke()
   ctx.restore()
+
 }
+
+
 
 // Ausgeschnittene Iris mit leicht weichem Rand
+
 function createIrisSprite(source: HTMLCanvasElement, def: EyeDefinition) {
+
   const r = def.iris + 1
+
   const { canvas, ctx } = createDisc(r)
+
   ctx.drawImage(source, def.pupil[0] - r, def.pupil[1] - r, r * 2, r * 2, 0, 0, r * 2, r * 2)
+
   fadeEdge(ctx, r, 0.8)
+
   return canvas
+
 }
+
+
 
 // Deckt die gemalte Iris ab: jede Zeile bekommt einen Verlauf zwischen
+
 // den Farben links und rechts daneben, so bleibt die Pinselstruktur erhalten
+
 function createEraser(source: HTMLCanvasElement, def: EyeDefinition) {
+
   const [px, py] = def.pupil
+
   const r = def.iris + 3
+
   const sctx = source.getContext('2d')!
+
   const { canvas, ctx } = createDisc(r)
 
+
+
   const colorAt = (x: number, y: number) => {
+
     const d = sctx.getImageData(Math.round(x) - 1, Math.round(y), 3, 1).data
+
     return `rgb(${(d[0]! + d[4]! + d[8]!) / 3}, ${(d[1]! + d[5]! + d[9]!) / 3}, ${(d[2]! + d[6]! + d[10]!) / 3})`
+
   }
+
+
 
   for (let row = 0; row < r * 2; row++) {
+
     let x0 = px - def.iris - 3
+
     let x1 = px + def.iris + 3
+
     // am Rand angeschnittene Augen haben nur auf einer Seite Farbe
+
     if (def.clipX && x0 < def.clipX[0]) x0 = x1
+
     if (def.clipX && x1 > def.clipX[1]) x1 = x0
+
     const gradient = ctx.createLinearGradient(0, 0, r * 2, 0)
+
     gradient.addColorStop(0, colorAt(x0, py - r + row))
+
     gradient.addColorStop(1, colorAt(x1, py - r + row))
+
     ctx.fillStyle = gradient
+
     ctx.fillRect(0, row, r * 2, 1)
+
   }
+
   fadeEdge(ctx, r, 0.75)
+
   return canvas
+
 }
+
+
 
 function createDisc(r: number) {
+
   const canvas = document.createElement('canvas')
+
   canvas.width = canvas.height = r * 2
+
   return { canvas, ctx: canvas.getContext('2d')! }
+
 }
 
+
+
 function fadeEdge(ctx: CanvasRenderingContext2D, r: number, solid: number) {
+
   const fade = ctx.createRadialGradient(r, r, r * solid, r, r, r)
+
   fade.addColorStop(0, 'rgba(0,0,0,1)')
+
   fade.addColorStop(1, 'rgba(0,0,0,0)')
+
   ctx.globalCompositeOperation = 'destination-in'
+
   ctx.fillStyle = fade
+
   ctx.fillRect(0, 0, r * 2, r * 2)
+
 }
