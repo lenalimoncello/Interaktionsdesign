@@ -14,6 +14,8 @@ import InteractiveStyleCanvas from './InteractiveStyleCanvas'
 import SeasonWheelStudy from './SeasonWheelStudy'
 import MusicStudy from './MusicStudy'
 import GoldenKnightGame from './GoldenKnightGame'
+import { HandsLayer } from './HandsLayer'
+import { useAdeleVoice, TalkingMouth, QuestionList } from './AdeleTalk'
 
 type Study = 'kiss' | 'adele' | 'music' | 'globe' | 'room' | 'atelier' | 'seasons'
 
@@ -28,7 +30,7 @@ type FullscreenElement = HTMLDivElement & {
 
 const TABS: { id: Study; label: string }[] = [
   { id: 'kiss', label: 'Der Kuss' },
-  { id: 'adele', label: 'Adele (Augen)' },
+  { id: 'adele', label: 'Adele' },
   { id: 'music', label: 'Die Musik' },
   { id: 'globe', label: 'Globus' },
   { id: 'room', label: 'Raum (Vallotton)' },
@@ -212,6 +214,7 @@ function AdeleEyesStudy() {
   const [spiralSpeed, setSpiralSpeed] = useState(25)
   const [knightStage, setKnightStage] = useState<'closed' | 'preview' | 'game'>('closed')
   const [isGameFullscreen, setIsGameFullscreen] = useState(false)
+  const voice = useAdeleVoice()
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controllerRef = useRef<ReturnType<typeof createEyeController> | null>(null)
@@ -350,6 +353,8 @@ function AdeleEyesStudy() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full"
           />
+          <HandsLayer />
+          <TalkingMouth image={image} speaking={voice.speaking} onClick={voice.greet} />
 
           <button
             type="button"
@@ -383,6 +388,7 @@ function AdeleEyesStudy() {
               className="mt-2 w-full accent-neutral-900"
             />
           </label>
+          {voice.greeted && <QuestionList spoken={voice.spoken} onAsk={voice.say} />}
         </div>
       </main>
 
